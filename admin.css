@@ -868,3 +868,363 @@ body {
     gap: 9px;
   }
 }
+
+/* =========================================
+   3N SOS — DESIGN PREMIUM GESTION COMMANDES
+   ========================================= */
+
+.admin-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #f4f8f5;
+}
+
+.admin-layout .sidebar {
+  width: 260px;
+  min-height: 100vh;
+  flex-shrink: 0;
+  padding: 28px 18px;
+  background: linear-gradient(180deg, #075b38, #063d28);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-layout .brand {
+  display: block;
+  margin: 0 0 35px;
+  padding: 8px 10px 24px;
+  border-bottom: 1px solid rgba(255,255,255,.15);
+}
+
+.admin-layout .brand h2 {
+  color: white;
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.admin-layout .brand h2 span {
+  color: #a7e5bf;
+}
+
+.admin-layout .brand small {
+  display: block;
+  margin-top: 6px;
+  color: #c3dfce;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+}
+
+.admin-layout .sidebar nav {
+  display: grid;
+  gap: 8px;
+}
+
+.admin-layout .sidebar nav a {
+  display: flex;
+  align-items: center;
+  padding: 14px 13px;
+  border-radius: 10px;
+  color: #dcece2;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  transition: .2s ease;
+}
+
+.admin-layout .sidebar nav a:hover,
+.admin-layout .sidebar nav a.active {
+  color: #fff;
+  background: rgba(255,255,255,.16);
+}
+
+.admin-layout .sidebar nav a.active {
+  border-left: 3px solid #a7e5bf;
+}
+
+#logoutBtn {
+  width: 100%;
+  margin-top: auto;
+  padding: 13px;
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 10px;
+  background: rgba(255,255,255,.08);
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#logoutBtn:hover {
+  background: rgba(255,255,255,.17);
+}
+
+.admin-layout .main-content {
+  flex: 1;
+  min-width: 0;
+  padding: 34px;
+}
+
+.admin-layout .page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 28px;
+}
+
+.admin-layout .page-header h1 {
+  color: #14231c;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -.7px;
+  margin-bottom: 8px;
+}
+
+.admin-layout .page-header p {
+  color: #718078;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+#refreshOrders {
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 10px;
+  background: #087443;
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 5px 13px rgba(8,116,67,.15);
+}
+
+#refreshOrders:hover {
+  background: #064b2d;
+}
+
+#refreshOrders:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.admin-layout .stats-grid {
+  margin-bottom: 25px;
+}
+
+.admin-layout .stat-card {
+  border-radius: 16px;
+  padding: 23px;
+  box-shadow: 0 5px 20px rgba(20,35,28,.035);
+  transition: transform .2s, box-shadow .2s;
+}
+
+.admin-layout .stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px rgba(20,35,28,.07);
+}
+
+.admin-layout .stat-card span {
+  display: block;
+  color: #718078;
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+
+.admin-layout .stat-card strong {
+  font-size: 30px;
+  color: #075b38;
+}
+
+.admin-layout .content-card {
+  background: white;
+  border: 1px solid #e5eee8;
+  border-radius: 17px;
+  padding: 24px;
+  box-shadow: 0 6px 24px rgba(20,35,28,.035);
+  min-width: 0;
+}
+
+.admin-layout .filters {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.admin-layout .filters input,
+.admin-layout .filters select {
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid #dfe9e2;
+  border-radius: 10px;
+  background: #fbfdfb;
+  color: #14231c;
+  font-family: inherit;
+  font-size: 12px;
+  outline: none;
+}
+
+.admin-layout .filters input {
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-layout .filters select {
+  min-width: 175px;
+}
+
+.admin-layout .filters input:focus,
+.admin-layout .filters select:focus {
+  border-color: #087443;
+  box-shadow: 0 0 0 3px rgba(8,116,67,.08);
+}
+
+#ordersMessage {
+  margin: 12px 0;
+  color: #718078;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.admin-layout .table-container {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #edf1ee;
+  border-radius: 12px;
+}
+
+.admin-layout .table-container table {
+  width: 100%;
+  min-width: 850px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.admin-layout .table-container th {
+  padding: 15px 13px;
+  background: #f3f8f4;
+  color: #52665a;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  white-space: nowrap;
+}
+
+.admin-layout .table-container td {
+  padding: 15px 13px;
+  border-bottom: 1px solid #edf1ee;
+  color: #34443a;
+  font-size: 12px;
+  line-height: 1.5;
+  vertical-align: middle;
+}
+
+.admin-layout .table-container tbody tr:hover {
+  background: #f8fbf9;
+}
+
+.admin-layout .table-container tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.admin-layout button,
+.admin-layout input,
+.admin-layout select {
+  font-family: inherit;
+}
+
+/* Adaptation téléphone */
+
+@media (max-width: 850px) {
+  .admin-layout {
+    display: block;
+  }
+
+  .admin-layout .sidebar {
+    width: 100%;
+    min-height: auto;
+    padding: 15px;
+  }
+
+  .admin-layout .brand {
+    margin-bottom: 10px;
+    padding: 5px 5px 13px;
+  }
+
+  .admin-layout .brand h2 {
+    font-size: 22px;
+  }
+
+  .admin-layout .sidebar nav {
+    display: flex;
+    overflow-x: auto;
+    gap: 7px;
+    padding: 8px 0;
+  }
+
+  .admin-layout .sidebar nav a {
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding: 11px 13px;
+    font-size: 11px;
+  }
+
+  .admin-layout .sidebar nav a.active {
+    border-left: 0;
+    border-bottom: 2px solid #a7e5bf;
+  }
+
+  #logoutBtn {
+    margin-top: 8px;
+    width: auto;
+    align-self: flex-end;
+    padding: 9px 15px;
+  }
+
+  .admin-layout .main-content {
+    padding: 22px 14px;
+  }
+
+  .admin-layout .page-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-layout .page-header h1 {
+    font-size: 23px;
+  }
+
+  .admin-layout .content-card {
+    padding: 15px;
+  }
+
+  .admin-layout .filters {
+    flex-direction: column;
+  }
+
+  .admin-layout .filters input,
+  .admin-layout .filters select {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-layout .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .admin-layout .stat-card {
+    padding: 15px;
+  }
+
+  .admin-layout .stat-card strong {
+    font-size: 25px;
+  }
+
+  .admin-layout .content-card {
+    border-radius: 13px;
+  }
+}
