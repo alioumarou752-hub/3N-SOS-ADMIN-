@@ -1,0 +1,298 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#064b2d">
+  <meta name="description" content="Administration de la plateforme 3N SOS">
+  <title>Tableau de bord | 3N SOS ADMIN</title>
+  <link rel="stylesheet" href="admin.css">
+</head>
+
+<body class="admin-page auth-checking">
+
+  <aside class="admin-sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-logo">3N</div>
+      <div>
+        <strong>3N SOS</strong>
+        <small>ADMINISTRATION</small>
+      </div>
+    </div>
+
+    <div class="sidebar-label">MENU PRINCIPAL</div>
+
+    <nav class="admin-nav">
+      <a href="tableau-de-bord.html" class="nav-link active">
+        <span>▦</span> Tableau de bord
+      </a>
+      <a href="livreurs.html" class="nav-link">
+        <span>♙</span> Livreurs
+      </a>
+      <a href="commandes.html" class="nav-link">
+        <span>▣</span> Commandes
+      </a>
+      <a href="attributions.html" class="nav-link">
+        <span>↗</span> Attributions
+      </a>
+      <a href="livraisons.html" class="nav-link">
+        <span>⌁</span> Livraisons
+      </a>
+      <a href="finances.html" class="nav-link">
+        <span>₣</span> Finances
+      </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="admin-profile">
+        <div class="admin-avatar">A</div>
+        <div>
+          <strong>Administrateur</strong>
+          <small>Espace sécurisé</small>
+        </div>
+      </div>
+
+      <button id="logoutButton" class="logout-button">
+        ↪ Déconnexion
+      </button>
+    </div>
+  </aside>
+
+  <main class="admin-main">
+
+    <header class="admin-topbar">
+      <div>
+        <p class="topbar-eyebrow">GESTION DE LA PLATEFORME</p>
+        <h1>Tableau de bord</h1>
+        <p class="topbar-subtitle">
+          Pilotez toute l'activité de 3N SOS depuis un seul espace.
+        </p>
+      </div>
+
+      <button id="refreshButton" class="refresh-button" type="button">
+        ↻ Actualiser
+      </button>
+    </header>
+
+    <section class="welcome-panel">
+      <div>
+        <span>ESPACE ADMINISTRATEUR</span>
+        <h2>Bienvenue sur 3N SOS</h2>
+        <p>Les Nigériens nourrissent les Nigériens.</p>
+      </div>
+      <div class="welcome-symbol">3N</div>
+    </section>
+
+    <div id="dashboardMessage" class="dashboard-message" role="status">
+      Chargement des données...
+    </div>
+
+    <section class="dashboard-section">
+      <div class="section-heading">
+        <div>
+          <h2>Vue générale</h2>
+          <p>Les principaux chiffres de votre plateforme.</p>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+
+        <article class="stat-card">
+          <div class="stat-icon green">▣</div>
+          <p>Total des commandes</p>
+          <strong id="totalOrders">—</strong>
+          <small>Toutes les commandes</small>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-icon orange">◷</div>
+          <p>Commandes en attente</p>
+          <strong id="pendingOrders">—</strong>
+          <small>À traiter</small>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-icon blue">↗</div>
+          <p>Livraisons en cours</p>
+          <strong id="activeOrders">—</strong>
+          <small>Attribuées ou en cours</small>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-icon purple">✓</div>
+          <p>Livraisons terminées</p>
+          <strong id="deliveredOrders">—</strong>
+          <small>Commandes livrées</small>
+        </article>
+
+      </div>
+    </section>
+
+    <section class="dashboard-section">
+      <div class="section-heading">
+        <div>
+          <h2>Équipe des livreurs</h2>
+          <p>Suivez les inscriptions et les disponibilités.</p>
+        </div>
+        <a href="livreurs.html">Gérer les livreurs →</a>
+      </div>
+
+      <div class="secondary-stats">
+
+        <article class="mini-stat">
+          <div>
+            <p>Total des livreurs</p>
+            <strong id="totalDrivers">—</strong>
+          </div>
+          <span>♙</span>
+        </article>
+
+        <article class="mini-stat">
+          <div>
+            <p>Livreurs approuvés</p>
+            <strong id="approvedDrivers">—</strong>
+          </div>
+          <span>✓</span>
+        </article>
+
+        <article class="mini-stat">
+          <div>
+            <p>En attente d'approbation</p>
+            <strong id="pendingDrivers">—</strong>
+          </div>
+          <span>◷</span>
+        </article>
+
+        <article class="mini-stat">
+          <div>
+            <p>Livreurs disponibles</p>
+            <strong id="availableDrivers">—</strong>
+          </div>
+          <span>●</span>
+        </article>
+
+      </div>
+    </section>
+
+    <section class="dashboard-section">
+      <div class="section-heading">
+        <div>
+          <h2>Activité des commandes</h2>
+          <p>Visualisation de l'évolution des commandes.</p>
+        </div>
+      </div>
+
+      <div class="chart-panel">
+        <div class="chart-header">
+          <div>
+            <strong>Évolution des commandes</strong>
+            <small>Commandes enregistrées sur les 7 derniers jours</small>
+          </div>
+          <span class="chart-indicator">7 jours</span>
+        </div>
+
+        <div class="chart-container">
+          <canvas id="ordersTrendChart" aria-label="Graphique de l'évolution des commandes sur 7 jours"></canvas>
+        </div>
+
+        <p id="chartMessage" class="chart-message">
+          Chargement du graphique...
+        </p>
+      </div>
+    </section>
+
+    <section class="dashboard-section">
+      <div class="section-heading">
+        <div>
+          <h2>Accès rapides</h2>
+          <p>Accédez directement aux opérations principales.</p>
+        </div>
+      </div>
+
+      <div class="quick-actions">
+
+        <a href="commandes.html" class="quick-action">
+          <span class="quick-action-icon">▣</span>
+          <span>
+            <strong>Commandes</strong>
+            <small>Consulter les demandes</small>
+          </span>
+          <b>→</b>
+        </a>
+
+        <a href="attributions.html" class="quick-action">
+          <span class="quick-action-icon">↗</span>
+          <span>
+            <strong>Attribuer une livraison</strong>
+            <small>Assigner un livreur</small>
+          </span>
+          <b>→</b>
+        </a>
+
+        <a href="livreurs.html" class="quick-action">
+          <span class="quick-action-icon">♙</span>
+          <span>
+            <strong>Gérer les livreurs</strong>
+            <small>Approuver ou suspendre</small>
+          </span>
+          <b>→</b>
+        </a>
+
+        <a href="finances.html" class="quick-action">
+          <span class="quick-action-icon">₣</span>
+          <span>
+            <strong>Finances</strong>
+            <small>Suivre les gains calculés</small>
+          </span>
+          <b>→</b>
+        </a>
+
+      </div>
+    </section>
+
+    <section class="recent-section dashboard-section">
+      <div class="section-heading">
+        <div>
+          <h2>Commandes récentes</h2>
+          <p>Les dernières commandes enregistrées sur la plateforme.</p>
+        </div>
+        <a href="commandes.html">Voir toutes les commandes →</a>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Commande</th>
+              <th>Client</th>
+              <th>Adresse</th>
+              <th>Statut</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+
+          <tbody id="recentOrders">
+            <tr>
+              <td colspan="5">Chargement des commandes...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="admin-footer">
+      3N SOS ADMIN © 2026 — Les Nigériens nourrissent les Nigériens.
+    </footer>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="config.js"></script>
+  <script src="supabase.js"></script>
+  <script src="admin-guard.js"></script>
+  <script src="dashboard.js"></script>
+
+</body>
+</html>

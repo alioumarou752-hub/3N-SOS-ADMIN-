@@ -1,0 +1,112 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3N SOS — Suivi des livraisons</title>
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<div class="admin-layout">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <h2>3N <span>SOS</span></h2>
+      <small>Administration</small>
+    </div>
+
+    <nav>
+      <a href="tableau-de-bord.html">Tableau de bord</a>
+      <a href="livreurs.html">Gestion des livreurs</a>
+      <a href="commandes.html">Commandes</a>
+      <a href="attributions.html">Attributions</a>
+      <a href="livraisons.html" class="active">Livraisons</a>
+      <a href="finances.html">Finances</a>
+    </nav>
+
+    <button id="logoutBtn">Déconnexion</button>
+  </aside>
+
+  <main class="main-content">
+
+    <header class="page-header">
+      <div>
+        <h1>Suivi des livraisons</h1>
+        <p>Surveille les opérations de livraison de 3N SOS.</p>
+      </div>
+      <button id="refreshDeliveries">Actualiser</button>
+    </header>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <span>Total attribuées</span>
+        <strong id="deliveryTotal">0</strong>
+      </div>
+
+      <div class="stat-card">
+        <span>Acceptées</span>
+        <strong id="deliveryAccepted">0</strong>
+      </div>
+
+      <div class="stat-card">
+        <span>En cours</span>
+        <strong id="deliveryInProgress">0</strong>
+      </div>
+
+      <div class="stat-card">
+        <span>Terminées</span>
+        <strong id="deliveryCompleted">0</strong>
+      </div>
+    </section>
+
+    <section class="content-card">
+      <div class="filters">
+        <input
+          type="search"
+          id="deliverySearch"
+          placeholder="Rechercher un client, livreur ou quartier..."
+        >
+
+        <select id="deliveryStatusFilter">
+          <option value="all">Tous les statuts</option>
+          <option value="accepted">Acceptées</option>
+          <option value="in_delivery">En livraison</option>
+          <option value="delivered">Terminées</option>
+        </select>
+      </div>
+
+      <p id="deliveriesMessage">Chargement des livraisons...</p>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Client</th>
+              <th>Téléphone</th>
+              <th>Quartier</th>
+              <th>Livreur</th>
+              <th>Distance</th>
+              <th>Gain</th>
+              <th>Statut</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+
+          <tbody id="deliveriesList"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="supabase.js"></script>
+<script src="admin-guard.js"></script>
+<script src="livraisons.js"></script>
+
+</body>
+</html>
