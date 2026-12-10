@@ -1,0 +1,118 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3N SOS — Gestion financière</title>
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<div class="admin-layout">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <h2>3N <span>SOS</span></h2>
+      <small>Administration</small>
+    </div>
+
+    <nav>
+      <a href="tableau-de-bord.html">Tableau de bord</a>
+      <a href="livreurs.html">Gestion des livreurs</a>
+      <a href="commandes.html">Commandes</a>
+      <a href="attributions.html">Attributions</a>
+      <a href="livraisons.html">Livraisons</a>
+      <a href="finances.html" class="active">Finances</a>
+    </nav>
+
+    <button id="logoutBtn">Déconnexion</button>
+  </aside>
+
+  <main class="main-content">
+
+    <header class="page-header">
+      <div>
+        <h1>Gestion financière</h1>
+        <p>Suivi des gains générés par les livraisons.</p>
+      </div>
+
+      <button id="refreshFinance">Actualiser</button>
+    </header>
+
+    <section class="stats-grid">
+
+      <div class="stat-card">
+        <span>Gains des livreurs</span>
+        <strong id="totalDriverEarnings">0 FCFA</strong>
+      </div>
+
+      <div class="stat-card">
+        <span>Livraisons terminées</span>
+        <strong id="completedDeliveries">0</strong>
+      </div>
+
+      <div class="stat-card">
+        <span>Distance parcourue</span>
+        <strong id="totalDistance">0 km</strong>
+      </div>
+
+      <div class="stat-card">
+        <span>Gain moyen</span>
+        <strong id="averageEarning">0 FCFA</strong>
+      </div>
+
+    </section>
+
+    <section class="content-card">
+      <h2>Gains par livreur</h2>
+
+      <p id="financeMessage">Chargement des données financières...</p>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Livreur</th>
+              <th>Livraisons terminées</th>
+              <th>Distance totale</th>
+              <th>Gains calculés</th>
+            </tr>
+          </thead>
+
+          <tbody id="driverFinanceList"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="content-card">
+      <h2>Historique des gains</h2>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Client</th>
+              <th>Livreur</th>
+              <th>Distance</th>
+              <th>Gain</th>
+              <th>Date de livraison</th>
+            </tr>
+          </thead>
+
+          <tbody id="financeHistoryList"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="supabase.js"></script>
+<script src="admin-guard.js"></script>
+<script src="finances.js"></script>
+
+</body>
+</html>

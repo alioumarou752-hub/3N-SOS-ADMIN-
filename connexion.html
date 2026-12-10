@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#064b2d">
+  <title>Connexion administrateur | 3N SOS</title>
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="login-page">
+
+  <main class="login-wrapper">
+    <section class="login-card">
+
+      <div class="brand">
+        <div class="brand-logo">3N</div>
+        <div>
+          <h1>3N SOS</h1>
+          <p>ADMINISTRATION</p>
+        </div>
+      </div>
+
+      <div class="login-heading">
+        <span class="secure-label">ESPACE SÉCURISÉ</span>
+        <h2>Bienvenue</h2>
+        <p>Connectez-vous pour gérer votre plateforme.</p>
+      </div>
+
+      <form id="adminLoginForm">
+        <div class="form-group">
+          <label for="email">Adresse e-mail</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="administrateur@3nsos.com"
+            autocomplete="username"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="password">Mot de passe</label>
+          <div class="password-field">
+            <input
+              type="password"
+              id="password"
+              name="password"
+              placeholder="Votre mot de passe"
+              autocomplete="current-password"
+              required
+            >
+            <button type="button" id="togglePassword" class="toggle-password">
+              Afficher
+            </button>
+          </div>
+        </div>
+
+        <p id="loginMessage" class="login-message" role="status" aria-live="polite" hidden></p>
+
+        <button type="submit" id="loginButton" class="login-button">
+          Se connecter
+          <span aria-hidden="true">→</span>
+        </button>
+      </form>
+
+      <div class="security-note">
+        <span>🔒</span>
+        <p>Accès réservé au personnel administrateur autorisé.</p>
+      </div>
+
+      <footer>
+        <p>3N SOS — Les Nigériens nourrissent les Nigériens.</p>
+        <small>© 2026 3N SOS. Tous droits réservés.</small>
+      </footer>
+
+    </section>
+  </main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="supabase.js"></script>
+<script src="admin-auth.js"
+  onerror="alert('Le fichier admin-auth.js est introuvable.')">
+</script>
+</body>
+</html>

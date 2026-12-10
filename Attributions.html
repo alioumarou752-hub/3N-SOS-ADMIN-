@@ -1,0 +1,116 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3N SOS — Attribution des commandes</title>
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<div class="admin-layout">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <h2>3N <span>SOS</span></h2>
+      <small>Administration</small>
+    </div>
+
+    <nav>
+      <a href="tableau-de-bord.html">Tableau de bord</a>
+      <a href="livreurs.html">Gestion des livreurs</a>
+      <a href="commandes.html">Commandes</a>
+      <a href="attributions.html" class="active">Attributions</a>
+      <a href="livraisons.html">Livraisons</a>
+      <a href="finances.html">Finances</a>
+    </nav>
+
+    <button id="logoutBtn">Déconnexion</button>
+  </aside>
+
+  <main class="main-content">
+
+    <header class="page-header">
+      <div>
+        <h1>Attribution des commandes</h1>
+        <p>Choisis un livreur pour chaque commande en attente.</p>
+      </div>
+      <button id="refreshAssignments">Actualiser</button>
+    </header>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <span>Commandes en attente</span>
+        <strong id="waitingCount">0</strong>
+      </div>
+
+      <div class="stat-card">
+        <span>Livreurs disponibles</span>
+        <strong id="availableDriversCount">0</strong>
+      </div>
+
+      <div class="stat-card">
+        <span>Commandes attribuées</span>
+        <strong id="assignedCount">0</strong>
+      </div>
+    </section>
+
+    <section class="content-card">
+      <h2>Commandes à attribuer</h2>
+
+      <p id="assignmentMessage">
+        Chargement des commandes...
+      </p>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Client</th>
+              <th>Téléphone</th>
+              <th>Quartier</th>
+              <th>Adresse</th>
+              <th>Gaz</th>
+              <th>Quantité</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody id="waitingOrdersList"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="content-card">
+      <h2>Commandes déjà attribuées</h2>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Client</th>
+              <th>Quartier</th>
+              <th>Livreur</th>
+              <th>Distance</th>
+              <th>Gain</th>
+              <th>Statut</th>
+            </tr>
+          </thead>
+
+          <tbody id="assignedOrdersList"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="supabase.js"></script>
+<script src="admin-guard.js"></script>
+<script src="attributions.js"></script>
+
+</body>
+</html>
