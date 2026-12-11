@@ -7,7 +7,7 @@ document.addEventListener("adminAuthorized", () => {
   const message = document.getElementById("financeMessage");
   const refreshButton = document.getElementById("refreshFinance");
 
-  if (!client || !driverList || !historyList || !message) {
+  if (!client || !driverList || !historyList || !message || !refreshButton) {
     console.error("Éléments du module financier introuvables.");
     return;
   }
@@ -15,7 +15,7 @@ document.addEventListener("adminAuthorized", () => {
   let financeRows = [];
 
   function formatMoney(value) {
-    return Math.round(value).toLocaleString("fr-FR") + " FCFA";
+    return Math.round(Number(value) || 0).toLocaleString("fr-FR") + " FCFA";
   }
 
   function formatDate(value) {
@@ -77,7 +77,7 @@ document.addEventListener("adminAuthorized", () => {
     if (rows.length === 0) {
       const row = document.createElement("tr");
       const td = createCell("Aucune livraison terminée.");
-      td.colSpan = 5;
+      td.colSpan = 6;
       row.appendChild(td);
       historyList.appendChild(row);
       return;
@@ -99,6 +99,7 @@ document.addEventListener("adminAuthorized", () => {
             ? formatMoney(order.driver_earning)
             : "Non calculé"
         ),
+        createCell(formatMoney(order.company_commission)),
         createCell(formatDate(order.updated_at || order.created_at))
       );
 
@@ -120,6 +121,7 @@ document.addEventListener("adminAuthorized", () => {
           assigned_driver_id,
           distance_km,
           driver_earning,
+          company_commission,
           status,
           created_at,
           updated_at
@@ -160,22 +162,24 @@ document.addEventListener("adminAuthorized", () => {
 
       const summaryMap = new Map();
 
-      let totalEarnings = 0;
+      let totalDriverEarnings = 0;
+      let totalCompanyRevenue = 0;
       let totalDistance = 0;
       let validEarningCount = 0;
 
       const history = financeRows.map(order => {
         const earning = Number(order.driver_earning || 0);
+        const commission = Number(order.company_commission ?? 300);
         const distance = Number(order.distance_km || 0);
         const driverId = order.assigned_driver_id;
 
-        totalEarnings += earning;
+        totalDriverEarnings += earning;
+        totalCompanyRevenue += commission;
+        totalDistance += distance;
 
         if (order.driver_earning !== null) {
           validEarningCount++;
         }
-
-        totalDistance += distance;
 
         if (!summaryMap.has(driverId)) {
           summaryMap.set(driverId, {
@@ -194,6 +198,7 @@ document.addEventListener("adminAuthorized", () => {
 
         return {
           ...order,
+          company_commission: commission,
           driver_name:
             profileMap.get(driverId) || "Livreur inconnu"
         };
@@ -202,14 +207,17 @@ document.addEventListener("adminAuthorized", () => {
       const summary = [...summaryMap.values()];
 
       const averageEarning = validEarningCount > 0
-        ? totalEarnings / validEarningCount
+        ? totalDriverEarnings / validEarningCount
         : 0;
 
+      document.getElementById("totalCompanyRevenue").textContent =
+        formatMoney(totalCompanyRevenue);
+
       document.getElementById("totalDriverEarnings").textContent =
-        formatMoney(totalEarnings);
+        formatMoney(totalDriverEarnings);
 
       document.getElementById("completedDeliveries").textContent =
-        financeRows.length;
+        financeRows.length.toLocaleString("fr-FR");
 
       document.getElementById("totalDistance").textContent =
         totalDistance.toLocaleString("fr-FR") + " km";
@@ -224,7 +232,7 @@ document.addEventListener("adminAuthorized", () => {
         showMessage("Aucune livraison terminée pour le moment.");
       } else {
         showMessage(
-          "Données financières chargées. Ces montants représentent les gains calculés, pas les paiements confirmés."
+          "Données chargées : seules les livraisons terminées sont comptabilisées. Les revenus 3N SOS représentent les commissions calculées, pas les paiements encaissés."
         );
       }
 

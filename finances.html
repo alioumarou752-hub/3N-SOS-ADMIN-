@@ -34,13 +34,17 @@
     <header class="page-header">
       <div>
         <h1>Gestion financière</h1>
-        <p>Suivi des gains générés par les livraisons.</p>
+        <p>Suivi des gains des livreurs et des revenus de 3N SOS.</p>
       </div>
-
       <button id="refreshFinance">Actualiser</button>
     </header>
 
     <section class="stats-grid">
+
+      <div class="stat-card">
+        <span>Revenus de 3N SOS</span>
+        <strong id="totalCompanyRevenue">0 FCFA</strong>
+      </div>
 
       <div class="stat-card">
         <span>Gains des livreurs</span>
@@ -58,7 +62,7 @@
       </div>
 
       <div class="stat-card">
-        <span>Gain moyen</span>
+        <span>Gain moyen par livreur</span>
         <strong id="averageEarning">0 FCFA</strong>
       </div>
 
@@ -79,14 +83,13 @@
               <th>Gains calculés</th>
             </tr>
           </thead>
-
           <tbody id="driverFinanceList"></tbody>
         </table>
       </div>
     </section>
 
     <section class="content-card">
-      <h2>Historique des gains</h2>
+      <h2>Historique financier des livraisons</h2>
 
       <div class="table-container">
         <table>
@@ -95,11 +98,11 @@
               <th>Client</th>
               <th>Livreur</th>
               <th>Distance</th>
-              <th>Gain</th>
-              <th>Date de livraison</th>
+              <th>Gain livreur</th>
+              <th>Commission 3N SOS</th>
+              <th>Date</th>
             </tr>
           </thead>
-
           <tbody id="financeHistoryList"></tbody>
         </table>
       </div>
