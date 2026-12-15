@@ -1,4 +1,3 @@
-
 document.addEventListener("adminAuthorized", () => {
   const client = window.supabaseClient;
 
@@ -13,7 +12,7 @@ document.addEventListener("adminAuthorized", () => {
   function showMessage(text, isError = false) {
     message.textContent = text;
     message.style.display = "block";
-    message.style.color = isError ? "#b42318" : "#718078";
+    message.style.color = isError ? "#b42318" : "#16833b";
   }
 
   function statusText(status) {
@@ -46,6 +45,17 @@ document.addEventListener("adminAuthorized", () => {
     return cell;
   }
 
+  function createActionButton(text, className, userId, action) {
+    const button = document.createElement("button");
+
+    button.className = "driver-action " + className;
+    button.textContent = text;
+    button.dataset.id = userId;
+    button.dataset.action = action;
+
+    return button;
+  }
+
   function renderDrivers() {
     const search = searchInput.value.trim().toLowerCase();
     const filter = statusFilter.value;
@@ -72,8 +82,10 @@ document.addEventListener("adminAuthorized", () => {
     if (filtered.length === 0) {
       const row = document.createElement("tr");
       const cell = document.createElement("td");
+
       cell.colSpan = 7;
       cell.textContent = "Aucun livreur correspondant.";
+
       row.appendChild(cell);
       list.appendChild(row);
       return;
@@ -123,30 +135,56 @@ document.addEventListener("adminAuthorized", () => {
       actionsCell.className = "driver-actions";
 
       if (driver.status === "pending") {
-        const approveButton = document.createElement("button");
-        approveButton.className = "driver-action approve";
-        approveButton.textContent = "Approuver";
-        approveButton.dataset.id = driver.user_id;
-        approveButton.dataset.status = "approved";
-        actionsCell.appendChild(approveButton);
+        actionsCell.appendChild(
+          createActionButton(
+            "Approuver",
+            "approve",
+            driver.user_id,
+            "approve"
+          )
+        );
       }
 
       if (driver.status === "approved") {
-        const suspendButton = document.createElement("button");
-        suspendButton.className = "driver-action suspend";
-        suspendButton.textContent = "Suspendre";
-        suspendButton.dataset.id = driver.user_id;
-        suspendButton.dataset.status = "suspended";
-        actionsCell.appendChild(suspendButton);
+        if (driver.is_available) {
+          actionsCell.appendChild(
+            createActionButton(
+              "Rendre indisponible",
+              "suspend",
+              driver.user_id,
+              "unavailable"
+            )
+          );
+        } else {
+          actionsCell.appendChild(
+            createActionButton(
+              "Rendre disponible",
+              "approve",
+              driver.user_id,
+              "available"
+            )
+          );
+        }
+
+        actionsCell.appendChild(
+          createActionButton(
+            "Suspendre",
+            "suspend",
+            driver.user_id,
+            "suspend"
+          )
+        );
       }
 
       if (driver.status === "suspended") {
-        const restoreButton = document.createElement("button");
-        restoreButton.className = "driver-action approve";
-        restoreButton.textContent = "Réactiver";
-        restoreButton.dataset.id = driver.user_id;
-        restoreButton.dataset.status = "approved";
-        actionsCell.appendChild(restoreButton);
+        actionsCell.appendChild(
+          createActionButton(
+            "Réactiver",
+            "approve",
+            driver.user_id,
+            "restore"
+          )
+        );
       }
 
       row.append(
@@ -164,6 +202,7 @@ document.addEventListener("adminAuthorized", () => {
   }
 
   async function loadDrivers() {
+    refreshButton.disabled = true;
     showMessage("Chargement des livreurs...");
     list.innerHTML = "";
 
@@ -214,29 +253,81 @@ document.addEventListener("adminAuthorized", () => {
       message.style.display = "none";
 
     } catch (error) {
-      console.error("Erreur de chargement des livreurs :", error);
+      console.error("Erreur de chargement :", error);
+
       showMessage(
         "Impossible de charger les livreurs : " + error.message,
         true
       );
+    } finally {
+      refreshButton.disabled = false;
     }
   }
 
   list.addEventListener("click", async event => {
-    const button = event.target.closest("button[data-id]");
+    const button = event.target.closest("button[data-id][data-action]");
 
     if (!button) return;
 
     const userId = button.dataset.id;
-    const newStatus = button.dataset.status;
+    const action = button.dataset.action;
 
-    const driver = allDrivers.find(item => item.user_id === userId);
+    const driver = allDrivers.find(
+      item => item.user_id === userId
+    );
 
     if (!driver) return;
 
-    const confirmation = newStatus === "approved"
-      ? "Confirmer l'autorisation de ce livreur ?"
-      : "Confirmer la suspension de ce livreur ?";
+    let updateData = {};
+    let confirmation = "";
+
+    if (action === "approve") {
+      updateData = {
+        status: "approved",
+        is_available: false
+      };
+
+      confirmation =
+        "Confirmer l'approbation de ce livreur ?";
+    }
+
+    if (action === "restore") {
+      updateData = {
+        status: "approved",
+        is_available: false
+      };
+
+      confirmation =
+        "Réactiver ce livreur ? Il sera initialement indisponible.";
+    }
+
+    if (action === "suspend") {
+      updateData = {
+        status: "suspended",
+        is_available: false
+      };
+
+      confirmation =
+        "Confirmer la suspension de ce livreur ?";
+    }
+
+    if (action === "available") {
+      updateData = {
+        is_available: true
+      };
+
+      confirmation =
+        "Rendre ce livreur disponible pour recevoir des commandes ?";
+    }
+
+    if (action === "unavailable") {
+      updateData = {
+        is_available: false
+      };
+
+      confirmation =
+        "Rendre ce livreur indisponible ?";
+    }
 
     if (!window.confirm(confirmation)) return;
 
@@ -244,14 +335,6 @@ document.addEventListener("adminAuthorized", () => {
     button.textContent = "Traitement...";
 
     try {
-      const updateData = {
-        status: newStatus
-      };
-
-      if (newStatus === "suspended") {
-        updateData.is_available = false;
-      }
-
       const { error } = await client
         .from("driver_profiles")
         .update(updateData)
@@ -259,23 +342,20 @@ document.addEventListener("adminAuthorized", () => {
 
       if (error) throw error;
 
-      showMessage(
-        newStatus === "approved"
-          ? "Livreur autorisé avec succès."
-          : "Livreur suspendu avec succès."
-      );
+      showMessage("Modification enregistrée avec succès.");
 
       await loadDrivers();
 
     } catch (error) {
       console.error("Erreur de modification :", error);
+
       showMessage(
         "Modification impossible : " + error.message,
         true
       );
+
       button.disabled = false;
-      button.textContent =
-        newStatus === "approved" ? "Approuver" : "Suspendre";
+      renderDrivers();
     }
   });
 
