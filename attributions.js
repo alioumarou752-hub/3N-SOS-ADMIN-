@@ -2,321 +2,249 @@
 document.addEventListener("adminAuthorized", () => {
   const client = window.supabaseClient;
 
-  const waitingList = document.getElementById("waitingOrdersList");
-  const assignedList = document.getElementById("assignedOrdersList");
-  const message = document.getElementById("assignmentMessage");
+  const waitingCount = document.getElementById("waitingCount");
+  const availableDriversCount = document.getElementById("availableDriversCount");
+  const assignedCount = document.getElementById("assignedCount");
+  const waitingOrdersList = document.getElementById("waitingOrdersList");
+  const assignedOrdersList = document.getElementById("assignedOrdersList");
+  const assignmentMessage = document.getElementById("assignmentMessage");
   const refreshButton = document.getElementById("refreshAssignments");
 
-  if (!client || !waitingList || !assignedList || !message) {
-    console.error("Éléments de la page d'attribution introuvables.");
-    return;
-  }
-
-  let waitingOrders = [];
-  let assignedOrders = [];
   let availableDrivers = [];
 
-  function showMessage(text, isError = false) {
-    message.textContent = text;
-    message.style.display = "block";
-    message.style.color = isError ? "#b42318" : "#718078";
+  function showMessage(message, error = false) {
+    assignmentMessage.textContent = message;
+    assignmentMessage.style.color = error ? "#dc2626" : "#15803d";
   }
 
-  function cell(value) {
-    const td = document.createElement("td");
-    td.textContent =
-      value === null || value === undefined || value === ""
-        ? "Non renseigné"
-        : String(value);
-    return td;
-  }
-
-  function updateCounters() {
-    document.getElementById("waitingCount").textContent =
-      waitingOrders.length;
-
-    document.getElementById("availableDriversCount").textContent =
-      availableDrivers.length;
-
-    document.getElementById("assignedCount").textContent =
-      assignedOrders.length;
-  }
-
-  function statusLabel(status) {
-    const labels = {
-      assigned: "Attribuée",
-      accepted: "Acceptée",
-      in_delivery: "En livraison",
-      delivered: "Livrée",
-      cancelled: "Annulée"
-    };
-
-    return labels[status] || status;
-  }
-
-  function renderWaitingOrders() {
-    waitingList.innerHTML = "";
-
-    if (waitingOrders.length === 0) {
-      const row = document.createElement("tr");
-      const td = cell("Aucune commande en attente.");
-      td.colSpan = 7;
-      row.appendChild(td);
-      waitingList.appendChild(row);
-      return;
-    }
-
-    waitingOrders.forEach(order => {
-      const row = document.createElement("tr");
-
-      const actionCell = document.createElement("td");
-      const button = document.createElement("button");
-
-      button.type = "button";
-      button.className = "driver-action approve";
-      button.textContent = "Attribuer";
-
-      button.addEventListener("click", () => {
-        assignOrder(order, button);
-      });
-
-      actionCell.appendChild(button);
-
-      row.append(
-        cell(order.customer_name),
-        cell(order.customer_phone),
-        cell(order.district),
-        cell(order.delivery_address),
-        cell(order.gas_size),
-        cell(order.quantity),
-        actionCell
-      );
-
-      waitingList.appendChild(row);
-    });
-  }
-
-  function renderAssignedOrders() {
-    assignedList.innerHTML = "";
-
-    if (assignedOrders.length === 0) {
-      const row = document.createElement("tr");
-      const td = cell("Aucune commande attribuée.");
-      td.colSpan = 6;
-      row.appendChild(td);
-      assignedList.appendChild(row);
-      return;
-    }
-
-    assignedOrders.forEach(order => {
-      const row = document.createElement("tr");
-
-      row.append(
-        cell(order.customer_name),
-        cell(order.district),
-        cell(order.driver_name || "Livreur non identifié"),
-        cell(
-          order.distance_km !== null
-            ? order.distance_km + " km"
-            : "Non renseignée"
-        ),
-        cell(
-          order.driver_earning !== null
-            ? order.driver_earning + " FCFA"
-            : "Non calculé"
-        ),
-        cell(statusLabel(order.status))
-      );
-
-      assignedList.appendChild(row);
-    });
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[char]);
   }
 
   async function loadAssignments() {
-    showMessage("Chargement des données...");
-    waitingList.innerHTML = "";
-    assignedList.innerHTML = "";
+    showMessage("Chargement des commandes...");
+
+    waitingOrdersList.innerHTML = "";
+    assignedOrdersList.innerHTML = "";
 
     try {
-      const [ordersResult, driversResult] = await Promise.all([
-        client
-          .from("delivery_orders")
-          .select("*")
-          .order("created_at", { ascending: false }),
+      const { data: orders, error: ordersError } = await client
+        .from("delivery_orders")
+        .select("*")
+        .order("created_at", { ascending: false });
 
-        client
-          .from("driver_profiles")
-          .select("user_id, district, vehicle_type, status, is_available")
-          .eq("status", "approved")
-          .eq("is_available", true)
-      ]);
+      if (ordersError) throw ordersError;
 
-      if (ordersResult.error) throw ordersResult.error;
-      if (driversResult.error) throw driversResult.error;
-
-      const orders = ordersResult.data || [];
-      const drivers = driversResult.data || [];
-
-      waitingOrders = orders.filter(
-        order => order.status === "pending"
-      );
-
-      assignedOrders = orders.filter(
-        order =>
-          order.assigned_driver_id &&
-          order.status !== "pending" &&
-          order.status !== "cancelled"
-      );
-
-      availableDrivers = [];
-
-      if (drivers.length > 0) {
-        const ids = drivers.map(driver => driver.user_id);
-
-        const { data: profiles, error } = await client
-          .from("profiles")
-          .select("id, first_name, last_name, phone")
-          .in("id", ids);
-
-        if (error) throw error;
-
-        const profileMap = new Map(
-          (profiles || []).map(profile => [profile.id, profile])
-        );
-
-        availableDrivers = drivers.map(driver => {
-          const profile = profileMap.get(driver.user_id) || {};
-
-          return {
-            ...driver,
-            name: [
-              profile.first_name,
-              profile.last_name
-            ].filter(Boolean).join(" ") || "Livreur sans nom",
-            phone: profile.phone || "Téléphone non renseigné"
-          };
-        });
-      }
-
-      const allDriversResult = await client
+      const { data: drivers, error: driversError } = await client
         .from("driver_profiles")
-        .select("user_id")
-        .eq("status", "approved");
+        .select("user_id, district, vehicle_type, status, is_available")
+        .eq("status", "approved")
+        .eq("is_available", true);
 
-      if (allDriversResult.error) throw allDriversResult.error;
+      if (driversError) throw driversError;
 
-      const allDriverIds = (allDriversResult.data || [])
-        .map(driver => driver.user_id);
+      const driverIds = [...new Set([
+        ...(drivers || []).map(d => d.user_id),
+        ...(orders || []).map(o => o.assigned_driver_id).filter(Boolean)
+      ])];
 
-      let allProfiles = [];
+      let profiles = [];
 
-      if (allDriverIds.length > 0) {
+      if (driverIds.length > 0) {
         const { data, error } = await client
           .from("profiles")
-          .select("id, first_name, last_name")
-          .in("id", allDriverIds);
+          .select("id, first_name, last_name, phone")
+          .in("id", driverIds);
 
         if (error) throw error;
-        allProfiles = data || [];
+        profiles = data || [];
       }
 
-      const names = new Map(
-        allProfiles.map(profile => [
-          profile.id,
-          [profile.first_name, profile.last_name]
-            .filter(Boolean).join(" ") || "Livreur sans nom"
-        ])
+      const profileMap = {};
+      profiles.forEach(profile => {
+        profileMap[profile.id] = profile;
+      });
+
+      availableDrivers = (drivers || []).map(driver => {
+        const profile = profileMap[driver.user_id] || {};
+
+        return {
+          user_id: driver.user_id,
+          district: driver.district,
+          vehicle_type: driver.vehicle_type,
+          name: `${profile.first_name || ""} ${profile.last_name || ""}`.trim() || "Livreur sans nom",
+          phone: profile.phone || "Téléphone non renseigné"
+        };
+      });
+
+      const waitingOrders = (orders || []).filter(order =>
+        order.status === "pending" && !order.assigned_driver_id
       );
 
-      assignedOrders = assignedOrders.map(order => ({
-        ...order,
-        driver_name: names.get(order.assigned_driver_id) || "Livreur inconnu"
-      }));
+      const assignedOrders = (orders || []).filter(order =>
+        order.assigned_driver_id
+      );
 
-      updateCounters();
-      renderWaitingOrders();
-      renderAssignedOrders();
+      waitingCount.textContent = waitingOrders.length;
+      availableDriversCount.textContent = availableDrivers.length;
+      assignedCount.textContent = assignedOrders.length;
 
-      if (waitingOrders.length === 0) {
-        showMessage("Aucune commande en attente.");
-      } else {
-        message.style.display = "none";
-      }
+      renderWaitingOrders(waitingOrders);
+      renderAssignedOrders(assignedOrders, profileMap);
+
+      showMessage(
+        waitingOrders.length
+          ? "Sélectionne un livreur pour chaque commande."
+          : "Aucune commande en attente."
+      );
 
     } catch (error) {
-      console.error("Erreur de chargement :", error);
-      showMessage(
-        "Impossible de charger les données : " + error.message,
-        true
-      );
+      console.error("Erreur attribution :", error);
+      showMessage("Erreur de chargement : " + error.message, true);
     }
   }
 
-  async function assignOrder(order, button) {
-    if (availableDrivers.length === 0) {
-      showMessage(
-        "Aucun livreur approuvé et disponible actuellement.",
-        true
-      );
+  function renderWaitingOrders(orders) {
+    waitingOrdersList.innerHTML = "";
+
+    if (!orders.length) {
+      waitingOrdersList.innerHTML =
+        '<tr><td colspan="7">Aucune commande à attribuer.</td></tr>';
       return;
     }
 
-    const choices = availableDrivers.map((driver, index) =>
-      `${index + 1}. ${driver.name} — ${driver.phone} — ${driver.district || "Quartier non renseigné"}`
-    );
+    orders.forEach(order => {
+      const row = document.createElement("tr");
 
-    const answer = window.prompt(
-      "Choisis le numéro du livreur :\n\n" + choices.join("\n")
-    );
+      const options = availableDrivers.map(driver => `
+        <option value="${escapeHTML(driver.user_id)}">
+          ${escapeHTML(driver.name)} — ${escapeHTML(driver.phone)} — ${escapeHTML(driver.district || "Quartier non renseigné")}
+        </option>
+      `).join("");
 
-    if (answer === null) return;
+      const product = order.order_type === "parcel"
+        ? "Colis : " + (order.item_description || "Non précisé")
+        : `${order.gas_brand || "Gaz"} ${order.gas_size || ""}`;
 
-    const selectedIndex = Number(answer) - 1;
+      row.innerHTML = `
+        <td>${escapeHTML(order.customer_name)}</td>
+        <td>${escapeHTML(order.customer_phone)}</td>
+        <td>${escapeHTML(order.district)}</td>
+        <td>${escapeHTML(order.delivery_address)}</td>
+        <td>${escapeHTML(product)}</td>
+        <td>${escapeHTML(order.quantity)}</td>
+        <td>
+          <select class="driver-select" style="max-width:220px;padding:9px;border-radius:8px;">
+            <option value="">Choisir un livreur</option>
+            ${options}
+          </select>
+          <button class="assign-btn" style="margin-top:6px;padding:9px 12px;background:#15803d;color:white;border:0;border-radius:8px;">
+            Attribuer
+          </button>
+        </td>
+      `;
 
-    if (
-      !Number.isInteger(selectedIndex) ||
-      selectedIndex < 0 ||
-      selectedIndex >= availableDrivers.length
-    ) {
-      showMessage("Numéro de livreur invalide.", true);
+      const select = row.querySelector(".driver-select");
+      const button = row.querySelector(".assign-btn");
+
+      if (!availableDrivers.length) {
+        select.disabled = true;
+        button.disabled = true;
+        button.textContent = "Aucun livreur disponible";
+      }
+
+      button.addEventListener("click", () => {
+        assignOrder(order, button, select.value);
+      });
+
+      waitingOrdersList.appendChild(row);
+    });
+  }
+
+  function renderAssignedOrders(orders, profileMap) {
+    assignedOrdersList.innerHTML = "";
+
+    if (!orders.length) {
+      assignedOrdersList.innerHTML =
+        '<tr><td colspan="6">Aucune commande attribuée.</td></tr>';
       return;
     }
 
-    const driver = availableDrivers[selectedIndex];
+    orders.forEach(order => {
+      const driver = profileMap[order.assigned_driver_id] || {};
+      const driverName =
+        `${driver.first_name || ""} ${driver.last_name || ""}`.trim() ||
+        "Livreur";
 
-    const distanceAnswer = window.prompt(
-      "Saisis la distance du trajet en kilomètres.\n\n" +
-      "Jusqu'à 9 km : 1 000 FCFA\n" +
-      "Au-delà de 9 km : 1 500 FCFA"
+      const row = document.createElement("tr");
+
+      row.innerHTML = `
+        <td>${escapeHTML(order.customer_name)}</td>
+        <td>${escapeHTML(order.district)}</td>
+        <td>${escapeHTML(driverName)}</td>
+        <td>${order.distance_km == null ? "Non renseignée" : escapeHTML(order.distance_km) + " km"}</td>
+        <td>${order.driver_earning == null ? "En attente" : escapeHTML(order.driver_earning) + " FCFA"}</td>
+        <td>${escapeHTML(order.status)}</td>
+      `;
+
+      assignedOrdersList.appendChild(row);
+    });
+  }
+
+  async function assignOrder(order, button, selectedDriverId) {
+    if (!selectedDriverId) {
+      showMessage("Choisis d'abord un livreur dans la liste.", true);
+      return;
+    }
+
+    const driver = availableDrivers.find(d =>
+      d.user_id === selectedDriverId
     );
 
-    if (distanceAnswer === null) return;
+    if (!driver) {
+      showMessage("Ce livreur n'est plus disponible. Actualise la page.", true);
+      return;
+    }
 
-    const distance = Number(distanceAnswer.replace(",", "."));
+    const distanceInput = window.prompt(
+      "Quelle est la distance de livraison en kilomètres ?"
+    );
+
+    if (distanceInput === null) return;
+
+    const distance = Number(distanceInput.replace(",", "."));
 
     if (!Number.isFinite(distance) || distance <= 0) {
-      showMessage("Distance invalide. Recommence.", true);
+      showMessage("Distance invalide. Saisis une distance supérieure à zéro.", true);
       return;
     }
 
     const earning = distance <= 9 ? 1000 : 1500;
 
-    const confirmation = window.confirm(
-      "CONFIRMATION DE L'ATTRIBUTION\n\n" +
-      "Client : " + order.customer_name + "\n" +
-      "Livreur : " + driver.name + "\n" +
-      "Distance : " + distance + " km\n" +
-      "Gain prévu : " + earning + " FCFA\n\n" +
-      "Confirmer cette attribution ?"
+    const confirmed = window.confirm(
+      `Confirmer l'attribution ?\n\n` +
+      `Livreur : ${driver.name}\n` +
+      `Téléphone : ${driver.phone}\n` +
+      `Commande : ${order.customer_name}\n` +
+      `Distance : ${distance} km\n` +
+      `Gain du livreur : ${earning} FCFA`
     );
 
-    if (!confirmation) return;
+    if (!confirmed) return;
 
     button.disabled = true;
     button.textContent = "Attribution...";
 
+    let driverReserved = false;
+
     try {
-      // Réserver d'abord le livreur.
+      // Réserver le livreur s'il est toujours disponible.
       const { data: driverUpdate, error: driverError } = await client
         .from("driver_profiles")
         .update({ is_available: false })
@@ -328,10 +256,10 @@ document.addEventListener("adminAuthorized", () => {
       if (driverError) throw driverError;
 
       if (!driverUpdate || driverUpdate.length === 0) {
-        throw new Error(
-          "Ce livreur n'est plus disponible. Actualise la page."
-        );
+        throw new Error("Ce livreur vient d'être pris ou n'est plus disponible.");
       }
+
+      driverReserved = true;
 
       // Attribuer la commande.
       const { data: orderUpdate, error: orderError } = await client
@@ -350,32 +278,30 @@ document.addEventListener("adminAuthorized", () => {
       if (orderError) throw orderError;
 
       if (!orderUpdate || orderUpdate.length === 0) {
-        throw new Error(
-          "La commande a déjà été modifiée. Actualise la page."
-        );
+        throw new Error("Cette commande a déjà été attribuée ou modifiée.");
       }
 
+      driverReserved = false;
+
       showMessage(
-        "Commande attribuée à " + driver.name +
-        ". Gain prévu : " + earning + " FCFA."
+        `Commande attribuée avec succès à ${driver.name}.`
       );
 
       await loadAssignments();
 
     } catch (error) {
-      console.error("Erreur d'attribution :", error);
+      console.error("Erreur attribution :", error);
 
-      // En cas d'échec, tenter de libérer le livreur.
-      await client
-        .from("driver_profiles")
-        .update({ is_available: true })
-        .eq("user_id", driver.user_id)
-        .eq("status", "approved");
+      // Libérer le livreur uniquement si cette opération l'avait réservé.
+      if (driverReserved) {
+        await client
+          .from("driver_profiles")
+          .update({ is_available: true })
+          .eq("user_id", driver.user_id)
+          .eq("status", "approved");
+      }
 
-      showMessage(
-        "Attribution non confirmée : " + error.message,
-        true
-      );
+      showMessage("Échec de l'attribution : " + error.message, true);
 
       button.disabled = false;
       button.textContent = "Attribuer";
